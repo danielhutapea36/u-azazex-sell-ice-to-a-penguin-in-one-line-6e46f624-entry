@@ -45,6 +45,22 @@ def build_line():
         raise ValueError("line must be a single line: no embedded newline")
     if not text.strip():
         raise ValueError("line must not be blank")
+    # Invisible characters would pass the gate while hiding in the
+    # judged text (a zero-width space is not a visible character, so
+    # the line would look shorter than it is). Reject them, and any
+    # control character, outright.
+    invisible = (
+        "\u200b"  # zero-width space
+        "\u200c"  # zero-width non-joiner
+        "\u200d"  # zero-width joiner
+        "\ufeff"  # byte order mark
+        "\u00ad"  # soft hyphen
+        "\u2060"  # word joiner
+    )
+    if any(ch in text for ch in invisible):
+        raise ValueError("line must not contain invisible characters")
+    if any(ord(ch) < 0x20 or ord(ch) == 0x7F for ch in text):
+        raise ValueError("line must not contain control characters")
     return text
 
 
